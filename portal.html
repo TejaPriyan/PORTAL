@@ -147,7 +147,7 @@ o*=1.-.75*dot(v-.5,v-.5);
 gl_FragColor=vec4(o,1.);}`;
 const U={};let ia=1.5,Q=MOB?1.25:Math.min(devicePixelRatio||1,2),tex;
 if(!gl){$('#nogl').style.display='grid'}else{
-const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o},pr=gl.createProgram();
+const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.warn(gl.getShaderInfoLog(o));return o},pr=gl.createProgram();
 gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0,1);}'));
 gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
 if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){$('#nogl').style.display='grid'}
@@ -194,7 +194,7 @@ fc.strokeStyle=`rgba(${c[0]},${c[1]},${c[2]},${a*.85})`;fc.lineWidth=s*.9;fc.beg
 else{fc.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},${a})`;fc.beginPath();fc.arc(P.x[i],P.y[i],s*.75,0,6.283);fc.fill()}}}
 fc.globalCompositeOperation='source-over'}
 function title(){if(S==='opening'||S==='result'){const a=ss(7.3,8.6,T),b=ss(8.4,9.5,T);if(a<=0)return;
-const w=W[wIdx],big=demo&&!recording&&false?'PORTAL':(demo?'PORTAL':w.n);let sz=Math.min(Wd*.11,Hd*.09);const c=pal[2].map(v=>Math.round(v*255)).join(',');
+const w=W[wIdx],big=demo?'PORTAL':w.n;let sz=Math.min(Wd*.11,Hd*.09);const c=pal[2].map(v=>Math.round(v*255)).join(',');
 fc.save();fc.textAlign='center';fc.textBaseline='middle';fc.font=`700 ${sz}px Syncopate,"Helvetica Neue",sans-serif`;if('letterSpacing'in fc)fc.letterSpacing=(sz*.16)+'px';
 const mw=fc.measureText(big).width;if(mw>Wd*.88){sz*=Wd*.88/mw;fc.font=`700 ${sz}px Syncopate,"Helvetica Neue",sans-serif`;fc.letterSpacing=(sz*.16)+'px'}
 fc.globalAlpha=a;fc.shadowColor=`rgba(${c},.9)`;fc.shadowBlur=40;fc.fillStyle='#fff';fc.fillText(big,Wd/2+sz*.08,Hd*.44+(1-a)*14);
@@ -236,10 +236,10 @@ const dz=$('#drop');['dragenter','dragover'].forEach(v=>dz.addEventListener(v,e=
 async function load(f){if(!/^image\/(jpeg|png|webp)$/.test(f.type))return toast('Unsupported image. Please use JPG, PNG or WEBP.');
 if(f.size>40e6)return toast('That photo is too large. Try one under 40 MB.');
 try{const bm=await createImageBitmap(f),s=Math.min(1,(MOB?1280:2048)/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);
-c.getContext('2d').drawImage(bm,0,0,c.width,c.height);setTex(c);demo=false;cv.setAttribute('aria-label','Your uploaded photograph, warped by a glowing portal');go('worlds')}
+c.getContext('2d').drawImage(bm,0,0,c.width,c.height);bm.close();setTex(c);demo=false;cv.setAttribute('aria-label','Your uploaded photograph, warped by a glowing portal');go('worlds')}
 catch(e){toast("We couldn't read that image. Try another photo.")}}
 W.forEach((w,i)=>{const b=document.createElement('button');b.className='card';b.setAttribute('role','listitem');b.setAttribute('aria-label',w.n+' world');
-b.style.backgroundImage=`linear-gradient(120deg,${w.c[0]},${w.c[1]},${w.c[2]},${w.c[1]})`;b.innerHTML=`<i aria-hidden="true">${w.e}</i><b>${w.n}</b>`;
+b.style.backgroundImage=`linear-gradient(120deg,${w.c[0]},${w.c[1]},${w.c[2]},${w.c[1]})`;const ico=document.createElement('i');ico.setAttribute('aria-hidden','true');ico.textContent=w.e;const lbl=document.createElement('b');lbl.textContent=w.n;b.append(ico,lbl);
 const on=()=>{hov=i;tuneWorld(i)},off=()=>{hov=null;tuneWorld(wIdx)};b.onmouseenter=b.onfocus=on;b.onmouseleave=b.onblur=off;b.onclick=()=>{hov=null;play(i)};
 b.addEventListener('mousemove',e=>{const r=b.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;b.style.transform=`translateY(-6px) scale(1.03) perspective(600px) rotateX(${-y*14}deg) rotateY(${x*14}deg)`});
 b.addEventListener('mouseleave',()=>{b.style.transform=''});$('#grid').append(b)});
@@ -254,7 +254,7 @@ function cover(src,dw,dh){const s=Math.max(dw/src.width,dh/src.height),w=src.wid
 $('#dl').onclick=()=>{if(recording)return;audioOn();const f=F[fmt];rc.width=f.w;rc.height=f.h;const name=`portal-${W[wIdx].n.toLowerCase().replace(/ /g,'-')}-${f.n}`;
 const mimeCandidates=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4;codecs=avc1,mp4a.40.2','video/mp4'];
 const mime=mimeCandidates.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));
-if(!mime){recording=true;play(wIdx);$('#rec').style.display='flex';setTimeout(()=>{rc.toBlob(b=>save(b,name+'.png'));recording=false;$('#rec').style.display='none'},9800);return toast('Video recording unsupported here — saving a still frame instead.')}
+if(!mime){recording=true;play(wIdx);$('#rec').style.display='flex';setTimeout(()=>{rc.toBlob(b=>save(b,name+'.png'));recording=false;$('#rec').style.display='none'},Math.round(9800/spd));return toast('Video recording unsupported here — saving a still frame instead.')}
 try{const vStream=rc.captureStream(30);let stream=vStream;
 if(recDest&&recDest.stream&&recDest.stream.getAudioTracks().length>0){const at=recDest.stream.getAudioTracks();stream=new MediaStream([...vStream.getVideoTracks(),...at])}
 const ch=[];
@@ -264,7 +264,7 @@ mr.onstop=()=>{recording=false;$('#rec').style.display='none';lastBlob=new Blob(
 mr.start();recording=true;play(wIdx);$('#rec').style.display='flex'}catch(e){recording=false;$('#rec').style.display='none';toast('Export failed on this device. Try a desktop browser.')}};
 function save(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3)}
 $('#share').onclick=async()=>{try{if(lastBlob){const f=new File([lastBlob],'portal.'+(lastBlob.type.includes('mp4')?'mp4':'webm'),{type:lastBlob.type});if(navigator.canShare&&navigator.canShare({files:[f]}))return await navigator.share({files:[f],title:'PORTAL'})}
-if(navigator.share)return await navigator.share({title:'PORTAL',text:'Step into another world.',url:location.href});await navigator.clipboard.writeText(location.href);toast('Link copied. Tip: press Download first to attach the video.')}catch(e){}};
+if(navigator.share)return await navigator.share({title:'PORTAL',text:'Step into another world.',url:location.href});await navigator.clipboard.writeText(location.href);toast('Link copied. Tip: press Download first to attach the video.')}catch(e){if(e&&e.name!=='AbortError')toast('Could not share or copy link automatically — copy the URL from the address bar.')}};
 
 /* ---------- input ---------- */
 const skip=e=>e.target.closest('button,label,input,#drop');
