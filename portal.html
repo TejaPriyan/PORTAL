@@ -2,6 +2,65 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>PORTAL — Step into another world.</title>
+<meta name="description" content="Drop any photo into a live WebGL dimensional portal and warp it into 8 procedural worlds with synthesized spatial Web Audio and 9:16, 16:9, or 1:1 video &amp; PNG export. 100% private in your browser.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="author" content="Teja Priyan">
+<meta name="theme-color" content="#09090e">
+<link rel="canonical" href="https://tejapriyan-portal.vercel.app/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PORTAL">
+<meta property="og:url" content="https://tejapriyan-portal.vercel.app/">
+<meta property="og:title" content="PORTAL — WebGL Dimensional Photo-Warp &amp; Video Studio">
+<meta property="og:description" content="Step into another world. Transform any photo through custom GLSL gravitational-lensing shaders into 8 worlds and export vertical or widescreen video with spatial audio.">
+<meta property="og:image" content="https://tejapriyan-portal.vercel.app/favicon.svg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="PORTAL — WebGL Dimensional Photo-Warp Studio">
+<meta name="twitter:description" content="Warp any photo into 8 procedural WebGL worlds with synthesized spatial audio and instant video/PNG export — 100% private client-side.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "PORTAL",
+      "description": "Interactive WebGL dimensional portal photo-warp and spatial Web Audio video export app featuring 8 procedural worlds and 9:16, 16:9, and 1:1 exports.",
+      "url": "https://tejapriyan-portal.vercel.app/",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires WebGL and HTML5 Canvas",
+      "author": {
+        "@type": "Person",
+        "name": "Teja Priyan",
+        "url": "https://github.com/TejaPriyan"
+      },
+      "codeRepository": "https://github.com/TejaPriyan/PORTAL",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does PORTAL upload my photos to a server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. PORTAL processes JPG, PNG, and WEBP images 100% locally in your browser using WebGL textures and MediaRecorder, so your photos never leave your device."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What formats can PORTAL export?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "PORTAL exports 9:16 vertical Reels, 16:9 widescreen, and 1:1 square portal videos (WebM/MP4 with synthesized spatial Web Audio) as well as instant PNG snapshots."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
 <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#09090e;--fg:#edebe6;--dim:rgba(237,235,230,.62);--line:rgba(255,255,255,.22);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -64,7 +123,7 @@ h2{font:400 clamp(20px,4vw,34px)/1.3 Syncopate,sans-serif;letter-spacing:.14em;m
 <section class="scr" id="result">
 <div class="row" role="radiogroup" aria-label="Export format" style="margin-bottom:14px;position:absolute;bottom:calc(max(36px,6vh) + 72px)">
 <button class="btn pill" role="radio" aria-checked="true" data-f="0">9:16</button><button class="btn pill" role="radio" aria-checked="false" data-f="1">16:9</button><button class="btn pill" role="radio" aria-checked="false" data-f="2">1:1</button></div>
-<div class="row"><button class="btn" id="replay">Replay</button><button class="btn" id="dl">Download</button><button class="btn" id="share">Share</button><button class="btn" id="another">Create another</button></div></section>
+<div class="row"><button class="btn" id="replay">Replay</button><button class="btn" id="dl">Download Video</button><button class="btn" id="snap">Save PNG</button><button class="btn" id="share">Share</button><button class="btn" id="another">Create another</button></div></section>
 </div>
 <div id="nogl"><div><h2>WebGL unavailable</h2><p class="sub">Your browser or device can't run the portal engine. Try Chrome, Safari or Firefox with hardware acceleration on.</p></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -226,7 +285,7 @@ $('#snd').onclick=e=>{snd=!snd;audioOn();if(uiGain)uiGain.gain.setTargetAtTime(s
 
 /* ---------- flow ---------- */
 function go(s){S=s;document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===s));const b=$('#'+s+' button');b&&s!=='result'&&setTimeout(()=>b.focus({preventScroll:true}),50)}
-function play(i){wIdx=i;tuneWorld(i);t0=performance.now();T=0;whoosh.done=false;go('opening');$('#opl').classList.add('on')}
+function play(i){wIdx=i;tuneWorld(i);t0=performance.now();T=0;whoosh.done=false;whoosh.fxDone=false;go('opening');$('#opl').classList.add('on')}
 function tl(t){return{warp:ss(.8,4.6,t)*(1-ss(6.3,7.6,t)),open:ss(2.6,4.6,t)*.1+Math.pow(ss(4.6,6.5,t),2.2)*1.5,flash:Math.exp(-Math.pow((t-6.5)/.32,2)),reveal:ss(6.3,7.7,t),pull:ss(1.8,4.5,t)*(1-ss(6.2,6.9,t))}}
 $('#enter').onclick=()=>{audioOn();wIdx=0;play(0)};$('#create').onclick=()=>{audioOn();go('upload')};
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
@@ -260,14 +319,16 @@ if(recDest&&recDest.stream&&recDest.stream.getAudioTracks().length>0){const at=r
 const ch=[];
 try{mr=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6e6})}catch(err){mr=new MediaRecorder(vStream,{mimeType:mime,videoBitsPerSecond:6e6})}
 mr.ondataavailable=e=>e.data.size&&ch.push(e.data);
+mr.onerror=()=>{recording=false;$('#rec').style.display='none';toast('Recording error — try Save PNG instead.')};
 mr.onstop=()=>{recording=false;$('#rec').style.display='none';lastBlob=new Blob(ch,{type:mime.split(';')[0]});save(lastBlob,name+(mime.includes('mp4')?'.mp4':'.webm'));toast('Saved portal video with spatial audio!')};
 mr.start();recording=true;play(wIdx);$('#rec').style.display='flex'}catch(e){recording=false;$('#rec').style.display='none';toast('Export failed on this device. Try a desktop browser.')}};
+$('#snap').onclick=()=>{const f=F[fmt];rc.width=f.w;rc.height=f.h;rx.fillStyle='#000';rx.fillRect(0,0,rc.width,rc.height);cover(cv,rc.width,rc.height);cover(fx,rc.width,rc.height);const name=`portal-${W[wIdx].n.toLowerCase().replace(/ /g,'-')}-${f.n}.png`;rc.toBlob(b=>{if(b){save(b,name);toast('Saved high-res PNG snapshot!')}else toast('Could not capture PNG snapshot.')},'image/png')};
 function save(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3)}
 $('#share').onclick=async()=>{try{if(lastBlob){const f=new File([lastBlob],'portal.'+(lastBlob.type.includes('mp4')?'mp4':'webm'),{type:lastBlob.type});if(navigator.canShare&&navigator.canShare({files:[f]}))return await navigator.share({files:[f],title:'PORTAL'})}
 if(navigator.share)return await navigator.share({title:'PORTAL',text:'Step into another world.',url:location.href});await navigator.clipboard.writeText(location.href);toast('Link copied. Tip: press Download first to attach the video.')}catch(e){if(e&&e.name!=='AbortError')toast('Could not share or copy link automatically — copy the URL from the address bar.')}};
 
 /* ---------- input ---------- */
-const skip=e=>e.target.closest('button,label,input,#drop');
+const skip=e=>e.target.closest('button,a,label,input,#drop');
 addEventListener('pointermove',e=>{const nx=e.clientX/Wd,ny=1-e.clientY/Hd;if(lastPx)energy=Math.min(1,energy+Math.hypot(e.clientX-lastPx[0],e.clientY-lastPx[1])/260);lastPx=[e.clientX,e.clientY];tm[0]=nx;tm[1]=ny;lastMove=performance.now()/1000});
 let dStart;addEventListener('pointerdown',e=>{if(skip(e))return;drag=true;dStart=[e.clientX,e.clientY]});
 addEventListener('pointerup',e=>{if(!drag)return;drag=false;if(Math.hypot(e.clientX-dStart[0],e.clientY-dStart[1])<10){burst=1;const cx=Wd*m[0],cy=Hd*(1-m[1]);for(let i=0;i<N;i++){const dx=P.x[i]-cx,dy=P.y[i]-cy,d=Math.hypot(dx,dy)+1,f=Math.max(0,1-d/500)*14;P.vx[i]+=dx/d*f;P.vy[i]+=dy/d*f}pulse(240,.6,.2)}});
@@ -282,7 +343,7 @@ let last=performance.now(),fr=0,acc=0;
 function frame(now){requestAnimationFrame(frame);if(!gl)return;const dt=Math.min(.05,(now-last)/1e3);last=now;const clock=now/1e3;
 acc+=dt;if(++fr%90===0){if(acc/90>.026&&Q>.6){Q*=.85;resize()}acc=0}
 T=(now-t0)/1e3*spd;const tg=S==='opening'?tl(T):null;let target;
-if(S==='opening'){target=tg;if(T>9.4){go('result')}if(T>6.2&&!whoosh.done){whoosh.done=true;pulse(90,1.2,.35)}$('#opl').classList.toggle('on',T<2.4)}
+if(S==='opening'){target=tg;if(T>9.4){go('result')}if(T>5.1&&!whoosh.fxDone){whoosh.fxDone=true;whoosh()}if(T>6.2&&!whoosh.done){whoosh.done=true;pulse(90,1.2,.35)}$('#opl').classList.toggle('on',T<2.4)}
 else if(S==='result')target={warp:.04+energy*.5+(drag?.4:0),open:1.6,reveal:1,pull:0,flash:0};
 else if(S==='worlds')target={warp:.25+energy*.4,open:hov!=null?.34:.02,reveal:hov!=null?.55:0,pull:.2,flash:0};
 else target={warp:.12+energy*.6+(drag?.5:0),open:.025+energy*.07+(drag?.06:0),reveal:0,pull:.15,flash:0};

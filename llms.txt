@@ -1,0 +1,16 @@
+# PORTAL
+
+> Interactive WebGL dimensional portal photo-warp studio and spatial Web Audio video exporter by Teja Priyan — drop any photo in your browser and warp it into 8 procedural worlds with 9:16, 16:9, and 1:1 video/PNG export.
+
+## Live URLs
+- [Open PORTAL](https://tejapriyan-portal.vercel.app/)
+- [Source Code (GitHub)](https://github.com/TejaPriyan/PORTAL)
+
+## Core Features
+- **8 Procedural WebGL Worlds:** Cosmic, Cyber City, Anime World, Fantasy, Underwater, Apocalypse, Dream Forest, and Alien World — rendered in real time with custom GLSL gravitational lensing & chromatic aberration shaders.
+- **100% Client-Side Privacy:** Photos (JPG, PNG, WEBP) are processed locally in your browser using WebGL textures; nothing is uploaded to any server.
+- **Spatial Web Audio & Video Export:** Synthesized ambient drones, dimensional whoosh & bass drops recorded directly into 9:16 Reels, 16:9 widescreen, or 1:1 square videos (WebM/MP4) or instant PNG snapshots.
+- **Interactive Physics:** Cursor/touch gravity wells, gyroscope tilt support, and GPU-accelerated particle streams.
+
+## Author
+- Teja Priyan — [GitHub](https://github.com/TejaPriyan)
